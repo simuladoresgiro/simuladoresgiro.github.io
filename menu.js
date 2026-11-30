@@ -41,6 +41,9 @@ const MENU_SIMULADORES = [
 
 const MENU_RODAPE = "Desenvolvido por F3421879 - Guerreiro · v2.0";
 
+// Estatísticas anônimas de acesso (GoatCounter, sem cookies). Deixe "" para desativar.
+const ESTATISTICAS_CODIGO = "guerreiro";   // https://guerreiro.goatcounter.com
+
 (function(){
     const CSS = `
     :root { --menu-largura:248px; }
@@ -148,4 +151,60 @@ const MENU_RODAPE = "Desenvolvido por F3421879 - Guerreiro · v2.0";
 
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
     else montar();
+})();
+
+/* =====================================================================
+   ESTATÍSTICAS DE ACESSO (GoatCounter)
+   Envia: nome da página, título, site de origem (só o domínio), tamanho
+   da tela e os eventos "calcular" e "imprimir". Como em qualquer acesso à
+   internet, o serviço também recebe o IP e o navegador. Nenhum campo ou
+   resultado das simulações é enviado. Acessos locais não são contados e, se
+   o serviço estiver bloqueado, as páginas funcionam normalmente.
+   ===================================================================== */
+(function(){
+    if(!ESTATISTICAS_CODIGO || !/^https?:$/.test(location.protocol)) return;
+    if(/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) return;
+
+    const pagina = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/i, "");
+    let pronto = false;
+
+    function enviar(caminho, titulo, evento){
+        if(!pronto) return;
+        try {
+            window.goatcounter.count({ path:caminho, title:titulo, event:!!evento, referrer:evento ? "" : origem() });
+        } catch(e){ /* estatística nunca interfere na página */ }
+    }
+    // Somente o domínio do site de origem; navegação interna não é enviada
+    function origem(){
+        try {
+            const o = new URL(document.referrer);
+            return o.host === location.host ? "" : o.origin;
+        } catch(e){ return ""; }
+    }
+
+    window.goatcounter = { no_onload:true, no_events:true };
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.v5.js";
+    script.crossOrigin = "anonymous";
+    script.integrity = "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ";
+    script.dataset.goatcounter = `https://${ESTATISTICAS_CODIGO}.goatcounter.com/count`;
+    script.addEventListener("load", () => {
+        const original = window.goatcounter.get_data;
+        if(typeof original !== "function") return;
+        // Nunca envia os parâmetros do endereço (?...)
+        window.goatcounter.get_data = vars => Object.assign(original(vars), { q:"" });
+        pronto = true;
+        enviar("/" + pagina, document.title, false);
+    });
+    document.head.appendChild(script);
+
+    if(!/^Simulador/i.test(pagina)) return;
+    // Conta "calcular" apenas quando a tabela de parcelas foi gerada
+    document.addEventListener("click", evento => {
+        const alvo = evento.target;
+        if(!alvo || !alvo.closest || !alvo.closest("#btnCalcular")) return;
+        if(document.querySelector("#tabela tr")) enviar("calcular/" + pagina, "Calcular - " + document.title, true);
+    });
+    window.addEventListener("beforeprint", () => enviar("imprimir/" + pagina, "Imprimir - " + document.title, true));
 })();
