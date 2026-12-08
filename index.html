@@ -35,6 +35,11 @@ body { font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; back
 .boas-vindas .logo { width:52px; height:52px; border-radius:12px; flex:0 0 auto; display:block; box-shadow:0 0 0 1px rgba(255,255,255,0.35); }
 .boas-vindas h2 { margin:0 0 4px; font-size:1.2rem; }
 .boas-vindas p { margin:0; color:#cfe0f3; font-size:0.9rem; max-width:720px; }
+.boas-vindas .taxas-hoje { margin-top:10px; display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:6px 12px; max-width:none; background:rgba(255,255,255,0.1); border-radius:8px; font-size:0.82rem; font-variant-numeric:tabular-nums; }
+.boas-vindas .taxas-hoje[hidden] { display:none; }
+.boas-vindas .taxas-hoje strong { color:#fff; }
+.boas-vindas .taxas-hoje a { color:var(--amarelo); font-weight:600; text-decoration:none; white-space:nowrap; }
+.boas-vindas .taxas-hoje a:hover { text-decoration:underline; }
 
 /* Seções */
 .secao { margin-top:28px; }
@@ -69,12 +74,48 @@ a.simulador:hover .abrir svg { transform:translateX(3px); }
 .aviso { margin-top:14px; display:flex; gap:12px; align-items:flex-start; padding:12px 16px; background:#fff8e8; border:1px solid #f0d99b; border-left:4px solid #d99a18; border-radius:10px; color:#5c481d; font-size:0.85rem; line-height:1.5; }
 .aviso svg { flex:0 0 auto; width:18px; height:18px; margin-top:1px; color:#b07a0c; }
 
+/* Taxas de referência */
+.painel-taxas { --serie-selic:#257de0; --serie-cdi:#f47230; --serie-tms:#00b894; --grade-graf:#e6ecf3;
+    display:grid; grid-template-columns:minmax(0, 1fr) 250px; gap:14px; }
+.grafico-taxas, .cards-taxas { background:var(--branco); border:1px solid var(--borda); border-radius:var(--raio); box-shadow:var(--sombra); }
+.grafico-taxas { position:relative; padding:14px 16px 8px; min-width:0; }
+.legenda-taxas { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:0.78rem; color:var(--texto-suave); margin-bottom:4px; }
+.legenda-taxas span { display:inline-flex; align-items:center; gap:6px; }
+.legenda-taxas svg { width:20px; height:8px; }
+.grafico-area { height:230px; }
+.grafico-area svg { display:block; width:100%; height:100%; overflow:visible; font-family:inherit; }
+.grafico-area .eixo { font-size:11px; fill:var(--texto-suave); font-variant-numeric:tabular-nums; }
+.grafico-area .rotulo-linha { font-size:11px; font-weight:600; fill:var(--texto); }
+.grafico-mensagem { height:100%; display:grid; place-items:center; color:var(--texto-suave); font-size:0.85rem; text-align:center; padding:0 16px; }
+.tooltip-taxas { position:absolute; pointer-events:none; z-index:5; min-width:150px; padding:8px 10px; background:var(--branco); border:1px solid var(--borda); border-radius:8px; box-shadow:0 4px 14px rgba(16,38,64,0.14); font-size:0.78rem; }
+.tooltip-taxas strong { display:block; margin-bottom:4px; color:var(--texto); }
+.tooltip-taxas .linha-tip { display:flex; align-items:center; gap:6px; color:var(--texto-suave); }
+.tooltip-taxas .linha-tip b { margin-left:auto; padding-left:12px; color:var(--texto); font-variant-numeric:tabular-nums; }
+.marca-serie { width:10px; height:3px; border-radius:2px; flex:0 0 auto; }
+.cards-taxas { display:flex; flex-direction:column; padding:6px 16px; }
+.card-taxa { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--borda); }
+.card-taxa .marca-serie { width:4px; height:34px; }
+.card-taxa .rotulo { font-size:0.8rem; color:var(--texto-suave); }
+.card-taxa .valor { font-size:1.45rem; font-weight:700; color:var(--azul-800); font-variant-numeric:tabular-nums; line-height:1.15; }
+.card-taxa .valor small { font-size:0.75rem; font-weight:600; color:var(--texto-suave); margin-left:3px; }
+.card-taxa .variacao { margin-left:auto; text-align:right; font-size:0.72rem; color:var(--texto-suave); line-height:1.3; }
+.vigencia-taxas { padding:10px 0 6px; font-size:0.76rem; color:var(--texto-suave); }
+.vigencia-taxas strong { color:var(--texto); }
+.detalhes-taxas { margin-top:10px; font-size:0.8rem; color:var(--texto-suave); }
+.detalhes-taxas summary { cursor:pointer; color:var(--azul-700); font-weight:600; }
+.detalhes-taxas table { margin-top:8px; border-collapse:collapse; background:var(--branco); border:1px solid var(--borda); border-radius:8px; overflow:hidden; font-variant-numeric:tabular-nums; }
+.detalhes-taxas th, .detalhes-taxas td { padding:6px 12px; border-bottom:1px solid var(--borda); text-align:right; color:var(--texto); }
+.detalhes-taxas th:first-child, .detalhes-taxas td:first-child { text-align:left; }
+.detalhes-taxas th { background:var(--azul-50); font-weight:600; }
+.detalhes-taxas p { margin:8px 0 0; }
+
 /* Rodapé */
 .rodape { margin-top:32px; padding:16px 20px; background:var(--branco); border:1px solid var(--borda); border-radius:var(--raio); color:var(--texto-suave); font-size:0.8rem; line-height:1.6; }
 .rodape strong { color:var(--texto); }
 .rodape ul { margin:6px 0 0; padding-left:18px; }
 
 @media (max-width: 1100px) { .grade { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .painel-taxas { grid-template-columns:1fr; } }
 @media (max-width: 900px) {
     .topo { padding:12px 16px 12px 62px; }
     .page-container { padding:16px 16px 40px; }
@@ -103,6 +144,7 @@ a.simulador:hover .abrir svg { transform:translateX(3px); }
     <div>
         <h2>Simuladores de Capital de Giro</h2>
         <p>Escolha abaixo o tipo de simulação. Todos os simuladores também ficam acessíveis pelo menu lateral, em qualquer página.</p>
+        <p class="taxas-hoje" id="taxasHoje" hidden></p>
     </div>
 </section>
 
@@ -224,6 +266,32 @@ a.simulador:hover .abrir svg { transform:translateX(3px); }
     </div>
 </section>
 
+<section class="secao" aria-labelledby="sec-taxas">
+    <div class="secao-cabecalho">
+        <h2 id="sec-taxas">Taxas de referência</h2>
+        <p>Últimos 12 meses, em % ao ano.</p>
+    </div>
+    <div class="painel-taxas">
+        <div class="grafico-taxas">
+            <div class="legenda-taxas" aria-hidden="true">
+                <span><svg viewBox="0 0 20 8"><line x1="1" y1="4" x2="19" y2="4" stroke="var(--serie-selic)" stroke-width="2" stroke-linecap="round"/></svg>Selic</span>
+                <span><svg viewBox="0 0 20 8"><line x1="1" y1="4" x2="19" y2="4" stroke="var(--serie-cdi)" stroke-width="2" stroke-linecap="round"/></svg>CDI</span>
+                <span><svg viewBox="0 0 20 8"><line x1="1" y1="4" x2="19" y2="4" stroke="var(--serie-tms)" stroke-width="2" stroke-dasharray="4 4"/></svg>TMS (tracejada)</span>
+            </div>
+            <div id="graficoTaxas" class="grafico-area" role="img" aria-label="Gráfico das taxas Selic, CDI e TMS nos últimos 12 meses">
+                <div class="grafico-mensagem">Carregando taxas…</div>
+            </div>
+            <div id="tooltipTaxas" class="tooltip-taxas" hidden></div>
+        </div>
+        <div class="cards-taxas" id="cardsTaxas" aria-live="polite"></div>
+    </div>
+    <details class="detalhes-taxas">
+        <summary>Ver em tabela</summary>
+        <div id="tabelaTaxas"></div>
+        <p>Selic: Meta Selic definida pelo Copom. CDI e TMS: taxas de referência usadas nos simuladores (Meta Selic − 0,10 p.p.), atualizadas automaticamente a partir do Banco Central.</p>
+    </details>
+</section>
+
 <footer class="rodape">
     <strong>Ferramenta desenvolvida por F3421879 - Guerreiro</strong> para auxiliar na simulação dos capitais de giro BB, conforme IN 590.
     <ul>
@@ -234,5 +302,205 @@ a.simulador:hover .abrir svg { transform:translateX(3px); }
 </footer>
 
 </main>
+
+<script>
+/* =====================================================================
+   GRÁFICO DAS TAXAS DE REFERÊNCIA (últimos 12 meses)
+   Lê "taxasReferencia" de CDI.json e TMS.json (mesma estrutura usada
+   pelos simuladores). A Selic exibida é a Meta Selic = taxa + 0,10.
+   ===================================================================== */
+(function(){
+    const SPREAD_SELIC = 0.10;
+    const SERIES = [
+        { id:"selic", nome:"Selic", cor:"var(--serie-selic)" },
+        { id:"cdi",   nome:"CDI",   cor:"var(--serie-cdi)" },
+        { id:"tms",   nome:"TMS",   cor:"var(--serie-tms)", tracejado:true }
+    ];
+    const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+    const area = document.getElementById("graficoTaxas");
+    const tooltip = document.getElementById("tooltipTaxas");
+    const cards = document.getElementById("cardsTaxas");
+    const tabela = document.getElementById("tabelaTaxas");
+
+    // Datas tratadas como número de dias (UTC), sem efeito de fuso horário
+    const diaDe = iso => { const [a, m, d] = iso.split("-").map(Number); return Date.UTC(a, m - 1, d) / 864e5; };
+    const isoDe = dia => new Date(dia * 864e5).toISOString().slice(0, 10);
+    const dataBr = dia => isoDe(dia).split("-").reverse().join("/");
+    const pct = v => v.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    const arred = v => Math.round(v * 100) / 100;
+
+    function taxaEm(faixas, dia){
+        for(let i = faixas.length - 1; i >= 0; i--){
+            const f = faixas[i];
+            if(diaDe(f.dataInicial) <= dia && (!f.dataFinal || diaDe(f.dataFinal) >= dia)) return f.taxaAnual;
+        }
+        return null;
+    }
+
+    function montarSerie(cdi, tms){
+        const agora = new Date();
+        const hoje = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()) / 864e5;
+        const inicioData = new Date(Date.UTC(agora.getFullYear() - 1, agora.getMonth(), agora.getDate()));
+        const inicio = inicioData.getTime() / 864e5;
+
+        // Pontos de mudança dentro da janela
+        const marcos = new Set([inicio]);
+        [...cdi, ...tms].forEach(f => { const d = diaDe(f.dataInicial); if(d > inicio && d <= hoje) marcos.add(d); });
+        const dias = [...marcos].sort((a, b) => a - b);
+
+        const segmentos = dias.map((d, i) => {
+            const c = taxaEm(cdi, d), t = taxaEm(tms, d);
+            return { de:d, ate:i + 1 < dias.length ? dias[i + 1] : hoje,
+                selic:c === null ? null : arred(c + SPREAD_SELIC), cdi:c, tms:t };
+        }).filter(s => s.cdi !== null || s.tms !== null);
+        return { inicio, hoje, segmentos };
+    }
+
+    function desenhar(dados){
+        const { inicio, hoje, segmentos } = dados;
+        const largura = Math.max(280, area.clientWidth), altura = area.clientHeight || 230;
+        const mg = { topo:10, dir:66, base:24, esq:40 };
+        const pw = largura - mg.esq - mg.dir, ph = altura - mg.topo - mg.base;
+
+        const valores = segmentos.flatMap(s => SERIES.map(x => s[x.id])).filter(v => v !== null);
+        let yMin = Math.floor((Math.min(...valores) - 0.1) / 0.5) * 0.5;
+        let yMax = Math.ceil((Math.max(...valores) + 0.1) / 0.5) * 0.5;
+        if(yMax - yMin < 1) yMax = yMin + 1;
+        const x = d => mg.esq + (d - inicio) / (hoje - inicio) * pw;
+        const y = v => mg.topo + (yMax - v) / (yMax - yMin) * ph;
+
+        let svg = `<svg viewBox="0 0 ${largura} ${altura}" aria-hidden="true">`;
+        // Grade horizontal e eixo Y
+        for(let v = yMin; v <= yMax + 1e-9; v += 0.5){
+            svg += `<line x1="${mg.esq}" x2="${mg.esq + pw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grade-graf)" stroke-width="1"/>`;
+            svg += `<text class="eixo" x="${mg.esq - 6}" y="${y(v) + 4}" text-anchor="end">${v.toLocaleString("pt-BR", { maximumFractionDigits:1 })}%</text>`;
+        }
+        // Eixo X: início de cada mês
+        const passoMes = pw / 12 < 40 ? 2 : 1;
+        const ini = new Date(inicio * 864e5);
+        for(let k = 1; k <= 12; k++){
+            const m = new Date(Date.UTC(ini.getUTCFullYear(), ini.getUTCMonth() + k, 1));
+            const d = m.getTime() / 864e5;
+            if(d > hoje || k % passoMes) continue;
+            svg += `<text class="eixo" x="${x(d)}" y="${altura - 6}" text-anchor="middle">${MESES[m.getUTCMonth()]}/${String(m.getUTCFullYear()).slice(2)}</text>`;
+        }
+        // Linhas em degrau
+        SERIES.forEach(s => {
+            let caminho = "";
+            segmentos.forEach((seg, i) => {
+                const v = seg[s.id];
+                if(v === null) return;
+                caminho += (caminho ? `V${y(v)}` : `M${x(seg.de)},${y(v)}`) + `H${x(seg.ate)}`;
+            });
+            svg += `<path d="${caminho}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s.tracejado ? ' stroke-dasharray="5 5"' : ""}/>`;
+        });
+        // Rótulos diretos no fim (CDI e TMS juntos quando iguais), sem sobreposição
+        const ult = segmentos[segmentos.length - 1];
+        let rotulos = ult.cdi === ult.tms
+            ? [{ txt:"Selic", v:ult.selic }, { txt:"CDI · TMS", v:ult.cdi }]
+            : SERIES.map(s => ({ txt:s.nome, v:ult[s.id] }));
+        rotulos = rotulos.filter(r => r.v !== null).map(r => ({ ...r, py:y(r.v) })).sort((a, b) => a.py - b.py);
+        for(let i = 1; i < rotulos.length; i++) rotulos[i].py = Math.max(rotulos[i].py, rotulos[i - 1].py + 13);
+        rotulos.forEach(r => { svg += `<text class="rotulo-linha" x="${mg.esq + pw + 6}" y="${r.py + 4}">${r.txt}</text>`; });
+        // Camada de interação
+        svg += `<line id="cruzTaxas" y1="${mg.topo}" y2="${mg.topo + ph}" stroke="var(--texto-suave)" stroke-width="1" visibility="hidden"/>`;
+        SERIES.forEach(s => { svg += `<circle id="ponto-${s.id}" r="4" fill="${s.cor}" stroke="#fff" stroke-width="2" visibility="hidden"/>`; });
+        svg += `<rect id="alvoTaxas" x="${mg.esq}" y="0" width="${pw}" height="${altura}" fill="transparent"/></svg>`;
+        area.innerHTML = svg;
+
+        const cruz = document.getElementById("cruzTaxas");
+        const alvo = document.getElementById("alvoTaxas");
+        const pontos = SERIES.map(s => document.getElementById("ponto-" + s.id));
+        const esconder = () => { tooltip.hidden = true; cruz.setAttribute("visibility", "hidden"); pontos.forEach(p => p.setAttribute("visibility", "hidden")); };
+        alvo.addEventListener("pointerleave", esconder);
+        alvo.addEventListener("pointermove", ev => {
+            const caixa = area.getBoundingClientRect();
+            const px = (ev.clientX - caixa.left) * largura / caixa.width;
+            const dia = Math.round(inicio + (px - mg.esq) / pw * (hoje - inicio));
+            const seg = segmentos.find(s => dia >= s.de && dia <= s.ate) || ult;
+            const xx = x(Math.min(Math.max(dia, inicio), hoje));
+            cruz.setAttribute("x1", xx); cruz.setAttribute("x2", xx); cruz.setAttribute("visibility", "visible");
+            SERIES.forEach((s, i) => {
+                if(seg[s.id] === null){ pontos[i].setAttribute("visibility", "hidden"); return; }
+                pontos[i].setAttribute("cx", xx); pontos[i].setAttribute("cy", y(seg[s.id])); pontos[i].setAttribute("visibility", "visible");
+            });
+            tooltip.innerHTML = `<strong>${dataBr(Math.min(Math.max(dia, inicio), hoje))}</strong>` + SERIES.map(s =>
+                `<div class="linha-tip"><span class="marca-serie" style="background:${s.cor}"></span>${s.nome}<b>${seg[s.id] === null ? "—" : pct(seg[s.id]) + "%"}</b></div>`).join("");
+            tooltip.hidden = false;
+            const escala = caixa.width / largura;
+            let esq = area.offsetLeft + xx * escala + 12;
+            if(esq + tooltip.offsetWidth > area.offsetLeft + caixa.width) esq = area.offsetLeft + xx * escala - tooltip.offsetWidth - 12;
+            tooltip.style.left = esq + "px";
+            tooltip.style.top = (area.offsetTop + 8) + "px";
+        });
+    }
+
+    function preencherResumo(dados, cdi){
+        const { segmentos } = dados;
+        const prim = segmentos[0], ult = segmentos[segmentos.length - 1];
+        const vigente = cdi[cdi.length - 1];
+        cards.innerHTML = SERIES.map(s => {
+            const atual = ult[s.id], antes = prim[s.id];
+            let variacao = "";
+            if(atual !== null && antes !== null){
+                const dif = arred(atual - antes);
+                variacao = dif === 0 ? "sem variação<br>em 12 meses" : `${dif > 0 ? "+" : "−"}${pct(Math.abs(dif))} p.p.<br>em 12 meses`;
+            }
+            return `<div class="card-taxa"><span class="marca-serie" style="background:${s.cor}"></span>
+                <div><div class="rotulo">${s.nome}</div><div class="valor">${atual === null ? "—" : pct(atual) + "%"}<small>a.a.</small></div></div>
+                <div class="variacao">${variacao}</div></div>`;
+        }).join("") + `<div class="vigencia-taxas"><div id="atualizacaoTaxas" hidden></div>Vigente desde <strong>${dataBr(diaDe(vigente.dataInicial))}</strong></div>`;
+        // Linha resumida no cartão de boas-vindas
+        const linha = document.getElementById("taxasHoje");
+        linha.innerHTML = SERIES.filter(s => ult[s.id] !== null).map(s => `<span>${s.nome} <strong>${pct(ult[s.id])}%</strong></span>`).join("")
+            + `<span id="taxasHojeData"></span><a href="#sec-taxas">Ver gráfico ↓</a>`;
+        linha.hidden = false;
+        mostrarAtualizacao();
+
+        tabela.innerHTML = `<table><thead><tr><th>Vigência</th>${SERIES.map(s => `<th>${s.nome}</th>`).join("")}</tr></thead><tbody>` +
+            segmentos.slice().reverse().map((s, i) => `<tr><td>${dataBr(s.de)} a ${i === 0 ? "hoje" : dataBr(s.ate - 1)}</td>${SERIES.map(x => `<td>${x.id in s && s[x.id] !== null ? pct(s[x.id]) + "%" : "—"}</td>`).join("")}</tr>`).join("") +
+            `</tbody></table>`;
+    }
+
+    // Data da última execução bem-sucedida da atualização automática (GitHub Actions).
+    // Se a consulta falhar, a linha simplesmente não aparece.
+    function mostrarAtualizacao(){
+        const repo = /\.github\.io$/i.test(location.hostname)
+            ? `${location.hostname.split(".")[0]}/${location.hostname}`
+            : "simuladoresgiro/simuladoresgiro.github.io";
+        fetch(`https://api.github.com/repos/${repo}/actions/workflows/atualizar-selic.yml/runs?status=success&per_page=1`)
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(d => {
+                const run = d.workflow_runs && d.workflow_runs[0];
+                const quando = run && new Date(run.updated_at);
+                if(!quando || isNaN(quando)) return;
+                const fuso = { timeZone:"America/Sao_Paulo" };
+                const data = quando.toLocaleDateString("pt-BR", fuso);
+                const el = document.getElementById("atualizacaoTaxas");
+                el.innerHTML = `Taxas atualizadas em <strong style="white-space:nowrap">${data} às ${quando.toLocaleTimeString("pt-BR", { ...fuso, hour:"2-digit", minute:"2-digit" })}</strong>`;
+                el.hidden = false;
+                const resumo = document.getElementById("taxasHojeData");
+                if(resumo) resumo.textContent = `atualizadas em ${data}`;
+            })
+            .catch(() => {});
+    }
+
+    function erro(){
+        area.innerHTML = `<div class="grafico-mensagem">Não foi possível carregar as taxas agora. Os simuladores continuam funcionando normalmente.</div>`;
+        cards.innerHTML = `<div class="vigencia-taxas">Taxas indisponíveis no momento.</div>`;
+    }
+
+    const carregar = arq => fetch(arq, { cache:"no-cache" }).then(r => { if(!r.ok) throw new Error(arq); return r.json(); });
+    Promise.all([carregar("CDI.json"), carregar("TMS.json")]).then(([c, t]) => {
+        const cdi = c.taxasReferencia || [], tms = t.taxasReferencia || [];
+        const dados = montarSerie(cdi, tms);
+        if(!dados.segmentos.length){ erro(); return; }
+        desenhar(dados);
+        preencherResumo(dados, cdi);
+        let espera;
+        window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(() => desenhar(dados), 120); });
+    }).catch(erro);
+})();
+</script>
 </body>
 </html>
