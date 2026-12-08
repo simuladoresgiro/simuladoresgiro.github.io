@@ -1324,6 +1324,23 @@ function bindFiltroCamposResumo(){
     });
 }
 
+// Desconto padrão do ECG pelo ano da data de referência (2025: 60%, 2026: 40%, 2027: 20%).
+// Aplicado ao abrir a página e quando a data muda; o campo continua editável.
+const DESCONTO_ECG_POR_ANO = { 2025: 60, 2026: 40, 2027: 20 };
+function aplicarDescontoEcgPadrao(idData, idDesconto){
+    const campoData = document.getElementById(idData);
+    const campoDesconto = document.getElementById(idDesconto);
+    if(!campoData || !campoDesconto) return;
+    const ano = parseInt(String(campoData.value).slice(0, 4), 10);
+    if(DESCONTO_ECG_POR_ANO[ano] !== undefined) campoDesconto.value = String(DESCONTO_ECG_POR_ANO[ano]);
+}
+function vincularDescontoEcg(idData, idDesconto){
+    const campoData = document.getElementById(idData);
+    if(!campoData) return;
+    aplicarDescontoEcgPadrao(idData, idDesconto);
+    ["input", "change"].forEach(ev => campoData.addEventListener(ev, () => aplicarDescontoEcgPadrao(idData, idDesconto)));
+}
+
 function inicializarDatas(){
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -1387,6 +1404,8 @@ function atualizarCabecalhoImpressao(){
 }
 
 inicializarDatas();
+vincularDescontoEcg("dataLiberacao", "descontoEcg");
+vincularDescontoEcg("dataProrrog", "descontoEcgProrrog");
 tipo.addEventListener("change", atualizarTipoTaxa);
 seguroSelect.addEventListener("change", atualizarSocios);
 tipoTacSelect.addEventListener("change", atualizarTacManual);
