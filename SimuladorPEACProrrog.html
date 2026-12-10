@@ -1324,21 +1324,42 @@ function bindFiltroCamposResumo(){
     });
 }
 
-// Desconto padrão do ECG pelo ano da data de referência (2025: 60%, 2026: 40%, 2027: 20%).
-// Aplicado ao abrir a página e quando a data muda; o campo continua editável.
-const DESCONTO_ECG_POR_ANO = { 2025: 60, 2026: 40, 2027: 20 };
-function aplicarDescontoEcgPadrao(idData, idDesconto){
+// Desconto padrão do ECG conforme a data de referência (períodos com início e fim inclusivos).
+// Datas fora de todos os períodos: 0%. Aplicado ao abrir a página e quando a data muda;
+// o campo continua editável.
+const DESCONTO_ECG_POR_PERIODO = [
+    { inicio:"2024-04-23", fim:"2024-08-20", desconto:80 },
+    { inicio:"2024-10-10", fim:"2024-12-31", desconto:80 },
+    { inicio:"2025-01-01", fim:"2025-12-31", desconto:60 },
+    { inicio:"2026-01-01", fim:"2026-12-31", desconto:40 },
+    { inicio:"2027-01-01", fim:"2027-12-31", desconto:20 }
+];
+// Data da prorrogação: somente as regras por ano (2025: 60%, 2026: 40%, 2027: 20%).
+// Fora delas o desconto é 0%.
+const DESCONTO_ECG_PRORROGACAO = [
+    { inicio:"2025-01-01", fim:"2025-12-31", desconto:60 },
+    { inicio:"2026-01-01", fim:"2026-12-31", desconto:40 },
+    { inicio:"2027-01-01", fim:"2027-12-31", desconto:20 }
+];
+// semPeriodo: desconto usado quando a data não está em nenhum período (null = mantém o valor atual)
+function descontoEcgPorData(dataIso, periodos = DESCONTO_ECG_POR_PERIODO, semPeriodo = 0){
+    const periodo = periodos.find(p => dataIso >= p.inicio && dataIso <= p.fim);
+    return periodo ? periodo.desconto : semPeriodo;
+}
+function aplicarDescontoEcgPadrao(idData, idDesconto, periodos, semPeriodo){
     const campoData = document.getElementById(idData);
     const campoDesconto = document.getElementById(idDesconto);
     if(!campoData || !campoDesconto) return;
-    const ano = parseInt(String(campoData.value).slice(0, 4), 10);
-    if(DESCONTO_ECG_POR_ANO[ano] !== undefined) campoDesconto.value = String(DESCONTO_ECG_POR_ANO[ano]);
+    const dataIso = String(campoData.value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dataIso)) return;
+    const desconto = descontoEcgPorData(dataIso, periodos, semPeriodo);
+    if(desconto !== null) campoDesconto.value = String(desconto);
 }
-function vincularDescontoEcg(idData, idDesconto){
+function vincularDescontoEcg(idData, idDesconto, periodos, semPeriodo){
     const campoData = document.getElementById(idData);
     if(!campoData) return;
-    aplicarDescontoEcgPadrao(idData, idDesconto);
-    ["input", "change"].forEach(ev => campoData.addEventListener(ev, () => aplicarDescontoEcgPadrao(idData, idDesconto)));
+    aplicarDescontoEcgPadrao(idData, idDesconto, periodos, semPeriodo);
+    ["input", "change"].forEach(ev => campoData.addEventListener(ev, () => aplicarDescontoEcgPadrao(idData, idDesconto, periodos, semPeriodo)));
 }
 
 function inicializarDatas(){
@@ -1405,7 +1426,7 @@ function atualizarCabecalhoImpressao(){
 
 inicializarDatas();
 vincularDescontoEcg("dataLiberacao", "descontoEcg");
-vincularDescontoEcg("dataProrrog", "descontoEcgProrrog");
+vincularDescontoEcg("dataProrrog", "descontoEcgProrrog", DESCONTO_ECG_PRORROGACAO, 0);
 tipo.addEventListener("change", atualizarTipoTaxa);
 seguroSelect.addEventListener("change", atualizarSocios);
 tipoTacSelect.addEventListener("change", atualizarTacManual);
